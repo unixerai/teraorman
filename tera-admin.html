@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tera Orman — Admin Paneli</title>
+  <link href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --g-deep:    #063e22;
+      --g-dark:    #0a4f2a;
+      --g-mid:     #18723c;
+      --g-light:   #7dad50;
+      --accent:    #a1be4e;
+      --accent-lt: #c0d674;
+      --cream:     #f5f0e6;
+      --cream-dk:  #e6dec9;
+      --white:     #fdfcf9;
+      --bg:        #f7f5ed;
+      --border:    #d8cfb8;
+      --txt:       #1a1a16;
+      --txt-mid:   #4a4a42;
+      --txt-lt:    #7c7c6e;
+    }
+    html { font-size: 15px; }
+    body { font-family: 'Raleway', sans-serif; background: var(--bg); color: var(--txt); min-height: 100vh; }
+
+    /* Top bar */
+    header {
+      background: var(--g-deep); color: var(--cream);
+      padding: 0 32px; height: 72px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,.18);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 4px;
+      background: var(--accent); color: var(--g-deep);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'GFS Didot', serif; font-size: 22px; font-weight: 700;
+    }
+    .brand-name { font-family: 'GFS Didot', serif; font-size: 22px; letter-spacing: 4px; text-transform: uppercase; }
+    .brand-sub { font-size: 11px; letter-spacing: 3px; color: var(--accent-lt); text-transform: uppercase; margin-top: 2px; }
+
+    .top-actions { display: flex; gap: 12px; align-items: center; }
+    .btn {
+      font-family: 'Raleway', sans-serif; font-size: 13px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      padding: 11px 20px; cursor: pointer; border: none;
+      transition: all .25s; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary { background: var(--accent); color: var(--g-deep); }
+    .btn-primary:hover { background: var(--accent-lt); }
+    .btn-ghost { background: transparent; color: var(--cream); border: 1px solid rgba(245,240,230,.3); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-danger { background: transparent; color: #ff8f8f; border: 1px solid rgba(255,143,143,.4); }
+    .btn-danger:hover { background: rgba(255,143,143,.1); }
+
+    /* Layout */
+    .wrap { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 72px); }
+
+    /* Sidebar */
+    aside {
+      background: var(--white); border-right: 1px solid var(--border);
+      padding: 32px 0; position: sticky; top: 72px; height: calc(100vh - 72px);
+      overflow-y: auto;
+    }
+    aside h3 {
+      font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase;
+      color: var(--txt-lt); padding: 0 24px; margin-bottom: 14px; font-weight: 700; font-family: 'Raleway', sans-serif;
+    }
+    .side-nav { display: flex; flex-direction: column; }
+    .side-link {
+      padding: 13px 24px; font-size: 14px; color: var(--txt-mid);
+      cursor: pointer; border-left: 3px solid transparent;
+      transition: all .2s; font-weight: 500;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .side-link:hover { background: var(--bg); color: var(--g-deep); }
+    .side-link.on { background: var(--bg); color: var(--g-deep); border-left-color: var(--accent); font-weight: 700; }
+    .side-num {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--cream-dk); color: var(--txt-lt);
+      font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .side-link.on .side-num { background: var(--accent); color: var(--g-deep); }
+
+    /* Main */
+    main { padding: 40px 48px 80px; max-width: 1100px; }
+
+    .panel { display: none; }
+    .panel.on { display: block; }
+
+    .panel-head { margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+    .panel-head h2 { font-family: 'GFS Didot', serif; font-size: 32px; color: var(--g-deep); }
+    .panel-head p { color: var(--txt-lt); font-size: 14px; margin-top: 6px; }
+
+    /* Form */
+    .field { margin-bottom: 22px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+    .field-row > .field { margin-bottom: 0; }
+
+    label.fl {
+      display: block; font-size: 11px; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--txt-mid); font-weight: 700;
+      margin-bottom: 8px;
+    }
+    input.fi, textarea.fi, select.fi {
+      width: 100%; padding: 12px 14px;
+      font-family: 'Raleway', sans-serif; font-size: 14px; color: var(--txt);
+      background: var(--white); border: 1px solid var(--border);
+      outline: none; transition: border-color .2s;
+    }
+    input.fi:focus, textarea.fi:focus, select.fi:focus { border-color: var(--accent); }
+    textarea.fi { resize: vertical; min-height: 90px; line-height: 1.5; }
+
+    .repeater { display: flex; flex-direction: column; gap: 14px; }
+    .rep-item {
+      background: var(--white); border: 1px solid var(--border);
+      padding: 18px; position: relative;
+    }
+    .rep-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed var(--border);
+    }
+    .rep-head h4 {
+      font-family: 'GFS Didot', serif; font-size: 16px; color: var(--g-deep);
+      letter-spacing: 1px;
+    }
+
+    .save-bar {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--g-deep); color: var(--cream);
+      padding: 14px 20px; box-shadow: 0 12px 32px rgba(0,0,0,.25);
+      display: flex; gap: 12px; align-items: center;
+      z-index: 50; opacity: 0; transform: translateY(20px); pointer-events: none;
+      transition: all .3s;
+    }
+    .save-bar.show { opacity: 1; transform: translateY(0); pointer-events: all; }
+    .save-bar .msg { font-size: 13px; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--g-mid); color: white; padding: 14px 28px;
+      font-size: 13px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2);
+      opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 200;
+    }
+    .toast.show { opacity: 1; }
+
+    .pill {
+      display: inline-block; padding: 4px 10px;
+      background: var(--accent); color: var(--g-deep);
+      font-size: 10px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700;
+    }
+
+    @media (max-width: 880px) {
+      .wrap { grid-template-columns: 1fr; }
+      aside { position: relative; height: auto; }
+      main { padding: 32px 24px 100px; }
+      .field-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">T</div>
+    <div>
+      <div class="brand-name">Tera Orman</div>
+      <div class="brand-sub">Admin Paneli · İçerik Yönetimi</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <a href="tera-orman.html" target="_blank" class="btn btn-ghost">Siteyi Aç</a>
+    <button class="btn btn-ghost" id="btnExport">JSON İndir</button>
+    <label class="btn btn-ghost" style="cursor:pointer;">
+      JSON Yükle
+      <input type="file" id="btnImport" accept=".json" hidden />
+    </label>
+    <button class="btn btn-danger" id="btnReset">Sıfırla</button>
+    <button class="btn btn-primary" id="btnSave">Kaydet</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside>
+    <h3>Bölümler</h3>
+    <div class="side-nav" id="sideNav">
+      <div class="side-link on" data-p="header"><span class="side-num">1</span><span>Header / Menü</span></div>
+      <div class="side-link" data-p="hero"><span class="side-num">2</span><span>Hero / Slider</span></div>
+      <div class="side-link" data-p="proje"><span class="side-num">3</span><span>Proje Hakkında</span></div>
+      <div class="side-link" data-p="orman"><span class="side-num">4</span><span>Orman ile İlişki</span></div>
+      <div class="side-link" data-p="villaTipleri"><span class="side-num">5</span><span>Villa Tipleri</span></div>
+      <div class="side-link" data-p="sosyal"><span class="side-num">6</span><span>Sosyal Alanlar</span></div>
+      <div class="side-link" data-p="lokasyon"><span class="side-num">7</span><span>Lokasyon</span></div>
+      <div class="side-link" data-p="iletisim"><span class="side-num">8</span><span>İletişim</span></div>
+      <div class="side-link" data-p="sectionImages"><span class="side-num">9</span><span>Bölüm Görselleri</span></div>
+      <div class="side-link" data-p="footer"><span class="side-num">10</span><span>Footer</span></div>
+    </div>
+  </aside>
+
+  <main id="main">
+
+    <!-- HEADER -->
+    <section class="panel on" data-panel="header">
+      <div class="panel-head">
+        <h2>Header / Menü</h2>
+        <p>Üst navigasyon: logo, menü öğeleri ve iletişim butonu.</p>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="fl">Logo (Görsel URL)</label>
+          <input class="fi" data-bind="header.logo" placeholder="Boş bırakın → varsayılan logo kullanılır" />
+        </div>
+        <div class="field">
+          <label class="fl">Logo Yüksekliği (px)</label>
+          <input class="fi" type="number" data-bind="header.logoSize" min="40" max="160" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="fl">Logo Yatay Kayma X (px)</label>
+          <input class="fi" type="number" data-bind="header.logoOffsetX" placeholder="Negatif: sola, Pozitif: sağa" />
+        </div>
+        <div class="field">
+          <label class="fl">Logo Dikey Kayma Y (px)</label>
+          <input class="fi" type="number" data-bind="header.logoOffsetY" placeholder="Negatif: yukarı, Pozitif: aşağı" />
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--txt-lt);margin-top:-12px;margin-bottom:24px;">Custom logo yüklemek için: bilgisayarınızdaki PNG/SVG dosyasını <a href="https://imgbb.com" target="_blank" style="color:var(--g-mid);">imgbb.com</a> gibi servise yükleyin ve link buraya yapıştırın. Pozisyon kaymaları ile logoyu birkaç piksel sağa/sola/yukarı/aşağı oynatabilirsiniz.</p>
+
+      <h3 style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--txt-lt);margin:32px 0 12px;font-weight:700;">Menü Öğeleri</h3>
+      <div class="repeater" id="headerMenuRep"></div>
+
+      <h3 style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--txt-lt);margin:32px 0 12px;font-weight:700;">İletişim Butonu (CTA)</h3>
+      <div class="field-row">
+        <div class="field">
+          <label class="fl">Buton Metni</label>
+          <input class="fi" data-bind="header.ctaText" />
+        </div>
+        <div class="field">
+          <label class="fl">Bağlantı (href)</label>
+          <input class="fi" data-bind="header.ctaHref" placeholder="tel:4445919 veya #iletisim" />
+        </div>
+      </div>
+    </section>
+
+    <!-- HERO -->
+    <section class="panel" data-panel="hero">
+      <div class="panel-head">
+        <h2>Hero / Slider</h2>
+        <p>Sayfanın açılış bölümü. Başlık, slogan, 4 istatistik ve 5 slayt görseli.</p>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="fl">Üst Etiket</label>
+          <input class="fi" data-bind="hero.eyebrow" />
+        </div>
+        <div class="field">
+          <label class="fl">Slogan</label>
+          <input class="fi" data-bind="hero.tagline" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="fl">Başlık (Ana)</label>
+          <input class="fi" data-bind="hero.titleMain" />
+        </div>
+        <div class="field">
+          <label class="fl">Başlık (İtalik / Vurgu)</label>
+          <input class="fi" data-bind="hero.titleEm" />
+        </div>
+      </div>
+
+      <h3 style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--txt-lt);margin:32px 0 12px;font-weight:700;">İstatistikler (4 adet)</h3>
+      <div class="repeater" id="heroStatsRep"></div>
+
+      <h3 style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--txt-lt);margin:32px 0 12px;font-weight:700;">Slider Görselleri <span class="pill">5 adet</span></h3>
+      <div class="repeater" id="heroSlidesRep"></div>
+    </section>
+
+    <!-- PROJE -->
+    <section class="panel" data-panel="proje">
+      <div class="panel-head">
+        <h2>Proje Hakkında</h2>
+        <p>Genel proje tanıtım metinleri ve istatistikleri.</p>
+      </div>
+      <div class="field-row">
+        <div class="field"><label class="fl">Etiket</label><input class="fi" data-bind="proje.label" /></div>
+        <div class="field"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label class="fl">Başlık (Ana)</label><input class="fi" data-bind="proje.titleMain" /></div>
+        <div class="field"><label class="fl">Başlık (İtalik)</label><input class="fi" data-bind="proje.titleEm" /></div>
+      </div>
+      <div class="field"><label class="fl">Paragraf 1</label><textarea class="fi" data-bind="proje.p1"></textarea></div>
+      <div class="field"><label class="fl">Paragraf 2</label><textarea class="fi" data-bind="proje.p2"></textarea></div>
+      <div class="field"><label class="fl">Paragraf 3</label><textarea class="fi" data-bind="proje.p3"></textarea></div>
+      <div class="field"><label class="fl">Alıntı / Vurgu Cümlesi</label><textarea class="fi" data-bind="proje.quote"></textarea></div>
+
+      <h3 style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--txt-lt);margin:32px 0 12px;font-weight:700;">İstatistikler (4 adet)</h3>
+      <div class="repeater" id="projeNumsRep"></div>
+    </section>
+
+    <!-- ORMAN -->
+    <section class="panel" data-panel="orman">
+      <div class="panel-head">
+        <h2>Orman ile İlişki</h2>
+        <p>Ormanın projeyle ilişkisini anlatan bölüm ve 4 özellik kartı.</p>
+      </div>
+      <div class="field"><label class="fl">Etiket</label><input class="fi" data-bind="orman.label" /></div>
+      <div class="field-row">
+        <div class="field"><label class="fl">Başlık (Ana)</label><input class="fi" data-bind="orman.titleMain" /></div>
+        <div class="field"><label class="fl">Başlık (İtalik)</label><input class="fi" data-bind="orman.titleEm" /></div>
+      </div>
+      <div class="field"><label class="fl">Açıklama</label><textarea class="fi" data-bind="orman.body"></textarea></div>
+
+      <h3 style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--txt-lt);margin:32px 0 12px;font-weight:700;">Özellik Kartları (4 adet)</h3>
+      <div class="repeater" id="ormanCardsRep"></div>
+    </section>
+
+    <!-- VİLLA TİPLERİ -->
+    <section class="panel" data-panel="villaTipleri">
+      <div class="panel-head">
+        <h2>Villa Tipleri</h2>
+        <p>Müstakil, Havuzlu, Dubleks ve İkiz villa tanıtımları.</p>
+      </div>
+      <div class="field"><label class="fl">Etiket</label><input class="fi" data-bind="villaTipleri.label" /></div>
+      <div class="field-row">
+        <div class="field"><label class="fl">Başlık (Ana)</label><input class="fi" data-bind="villaTipleri.titleMain" /></div>
+        <div class="field"><label class="fl">Başlık (İtalik)</label><input class="fi" data-bind="villaTipleri.titleEm" /></div>
+      </div>
+      <div class="field"><label class="fl">Açıklama</label><textarea class="fi" data-bind="villaTipleri.body"></textarea></div>
+
+      <h3 style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--txt-lt);margin:32px 0 12px;font-weight:700;">Villa Tipleri (4 adet)</h3>
+      <div class="repeater" id="villaItemsRep"></div>
+    </section>
+
+    <!-- SOSYAL -->
+    <section class="panel" data-panel="sosyal">
+      <div class="panel-head">
+        <h2>Sosyal Alanlar</h2>
+        <p>Sosyal alanların görsel galerisi (6 adet).</p>
+      </div>
+      <div class="field"><label class="fl">Etiket</label><input class="fi" data-bind="sosyal.label" /></div>
+      <div class="field-row">
+        <div class="field"><label class="fl">Başlık (Ana)</label><input class="fi" data-bind="sosyal.titleMain" /></div>
+        <div class="field"><label class="fl">Başlık (İtalik)</label><input class="fi" data-bind="sosyal.titleEm" /></div>
+      </div>
+      <div class="field"><label class="fl">Açıklama</label><textarea class="fi" data-bind="sosyal.body"></textarea></div>
+
+      <h3 style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--txt-lt);margin:32px 0 12px;font-weight:700;">Sosyal Alan Kartları (6 adet)</h3>
+      <div class="repeater" id="sosyalItemsRep"></div>
+    </section>
+
+    <!-- LOKASYON -->
+    <section class="panel" data-panel="lokasyon">
+      <div class="panel-head">
+        <h2>Lokasyon</h2>
+        <p>Lokasyon açıklaması ve mesafe bilgileri.</p>
+      </div>
+      <div class="field"><label class="fl">Etiket</label><input class="fi" data-bind="lokasyon.label" /></div>
+      <div class="field-row">
+        <div class="field"><label class="fl">Başlık (Ana)</label><input class="fi" data-bind="lokasyon.titleMain" /></div>
+        <div class="field"><label class="fl">Başlık (İtalik)</label><input class="fi" data-bind="lokasyon.titleEm" /></div>
+      </div>
+      <div class="field"><label class="fl">Açıklama</label><textarea class="fi" data-bind="lokasyon.body" style="min-height:120px;"></textarea></div>
+
+      <h3 style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--txt-lt);margin:32px 0 12px;font-weight:700;">Mesafeler (7 adet)</h3>
+      <div class="repeater" id="lokDistRep"></div>
+    </section>
+
+    <!-- İLETİŞİM -->
+    <section class="panel" data-panel="iletisim">
+      <div class="panel-head">
+        <h2>İletişim</h2>
+        <p>İletişim metinleri ve bilgileri.</p>
+      </div>
+      <div class="field"><label class="fl">Etiket</label><input class="fi" data-bind="iletisim.label" /></div>
+      <div class="field-row">
+        <div class="field"><label class="fl">Başlık (Ana)</label><input class="fi" data-bind="iletisim.titleMain" /></div>
+        <div class="field"><label class="fl">Başlık (İtalik)</label><input class="fi" data-bind="iletisim.titleEm" /></div>
+      </div>
+      <div class="field"><label class="fl">Açıklama</label><textarea class="fi" data-bind="iletisim.body"></textarea></div>
+
+      <div class="field-row">
+        <div class="field"><label class="fl">Telefon</label><input class="fi" data-bind="iletisim.phone" /></div>
+        <div class="field"><label class="fl">Website</label><input class="fi" data-bind="iletisim.website" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label class="fl">E-Posta</label><input class="fi" data-bind="iletisim.email" /></div>
+        <div class="field"><label class="fl">Adres / Showroom</label><input class="fi" data-bind="iletisim.address" /></div>
+      </div>
+    </section>
+
+    <!-- BÖLÜM GÖRSELLERİ -->
+    <section class="panel" data-panel="sectionImages">
+      <div class="panel-head">
+        <h2>Bölüm Görselleri</h2>
+        <p>Tek sayfa yapıda her bölümün altında gösterilecek banner görselini buradan yönetin. Boş bırakırsanız o bölümde banner gösterilmez.</p>
+      </div>
+
+      <div class="field-row">
+        <div class="field"><label class="fl">Proje Bölümü Görseli (URL)</label><input class="fi" data-bind="sectionImages.proje" placeholder="https://..." /></div>
+        <div class="field"><label class="fl">Orman İlişkisi Görseli (URL)</label><input class="fi" data-bind="sectionImages.orman" placeholder="https://..." /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label class="fl">Villa Tipleri Görseli (URL)</label><input class="fi" data-bind="sectionImages.villaTipleri" placeholder="https://..." /></div>
+        <div class="field"><label class="fl">Sosyal Alanlar Görseli (URL)</label><input class="fi" data-bind="sectionImages.sosyal" placeholder="https://..." /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label class="fl">Kat Planları Görseli (URL)</label><input class="fi" data-bind="sectionImages.katplanlar" placeholder="https://..." /></div>
+        <div class="field"><label class="fl">Lokasyon Görseli (URL)</label><input class="fi" data-bind="sectionImages.lokasyon" placeholder="https://..." /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label class="fl">Galeri Görseli (URL)</label><input class="fi" data-bind="sectionImages.galeri" placeholder="https://..." /></div>
+        <div class="field"><label class="fl">İletişim Görseli (URL)</label><input class="fi" data-bind="sectionImages.iletisim" placeholder="https://..." /></div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <section class="panel" data-panel="footer">
+      <div class="panel-head">
+        <h2>Footer</h2>
+        <p>Sayfa altı: logo, marka açıklaması, sütunlar, telif hakkı ve sosyal medya bağlantıları.</p>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="fl">Footer Logo (Görsel URL)</label>
+          <input class="fi" data-bind="footer.logo" placeholder="Boş bırakın → varsayılan logo" />
+        </div>
+        <div class="field">
+          <label class="fl">Logo Yüksekliği (px)</label>
+          <input class="fi" type="number" data-bind="footer.logoSize" min="60" max="200" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="fl">Logo Hizalama</label>
+          <select class="fi" data-bind="footer.logoAlign">
+            <option value="left">Sol</option>
+            <option value="center">Orta</option>
+            <option value="right">Sağ</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="fl">Logo Yatay Kayma X (px)</label>
+          <input class="fi" type="number" data-bind="footer.logoOffsetX" placeholder="Negatif: sola, Pozitif: sağa" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="fl">Logo Dikey Kayma Y (px)</label>
+          <input class="fi" type="number" data-bind="footer.logoOffsetY" placeholder="Negatif: yukarı, Pozitif: aşağı" />
+        </div>
+        <div class="field"></div>
+      </div>
+
+      <div class="field"><label class="fl">Marka Açıklama Metni</label><textarea class="fi" data-bind="footer.brandText"></textarea></div>
+
+      <div class="field-row">
+        <div class="field"><label class="fl">Holding Metni</label><input class="fi" data-bind="footer.holdingText" /></div>
+        <div class="field"><label class="fl">Holding Bağlantı Metni</label><input class="fi" data-bind="footer.holdingLinkText" /></div>
+      </div>
+      <div class="field"><label class="fl">Holding Bağlantı URL</label><input class="fi" data-bind="footer.holdingLink" /></div>
+
+      <h3 style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--txt-lt);margin:32px 0 12px;font-weight:700;">Footer Sütunları (3 adet)</h3>
+      <div id="footerColsWrap" style="display:flex;flex-direction:column;gap:18px;"></div>
+
+      <h3 style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--txt-lt);margin:32px 0 12px;font-weight:700;">Telif Hakkı</h3>
+      <div class="field"><input class="fi" data-bind="footer.copyright" /></div>
+
+      <h3 style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--txt-lt);margin:32px 0 12px;font-weight:700;">Sosyal Medya (3 adet)</h3>
+      <div class="repeater" id="footerSocialsRep"></div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast">Kaydedildi</div>
+
+<script>
+  /* ─── DEFAULT DATA ─── */
+  const DEFAULTS = {
+    hero: {
+      eyebrow: "Tera Holding · Beykoz, İstanbul",
+      titleMain: "Tera",
+      titleEm: "Orman",
+      tagline: "Zamansız Mimari",
+      stats: [
+        { n: "68", l: "Özel Villa" },
+        { n: "23.000", l: "m² Arsa" },
+        { n: "16.402", l: "m² Peyzaj" },
+        { n: "122", l: "Araçlık Otopark" }
+      ],
+      slides: [
+        "https://images.unsplash.com/photo-1448375240586-882707db888b?w=1920&q=85",
+        "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920&q=85",
+        "https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?w=1920&q=85",
+        "https://images.unsplash.com/photo-1600210492493-0946911123ea?w=1920&q=85",
+        "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1920&q=85"
+      ]
+    },
+    proje: {
+      label: "Proje Hakkında",
+      titleMain: "Kusursuz",
+      titleEm: "Denge",
+      p1: "Şehrin temposu ile doğanın dinginliği arasında bir seçim yapmak zorunda değilsiniz. Tera Orman, bu iki dünyayı tek bir yaşamda buluşturmak için tasarlandı.",
+      p2: "Beykoz'un doğal vadilerinden birinde, Polonezköy Ormanları'na komşu konumuyla yükselen proje; modern mimarinin rafine çizgilerini doğanın yalın gücüyle bir araya getiriyor.",
+      p3: "Az katlı villa yerleşimiyle şekillenen Tera Orman, yaşamı yatayda kurgulayarak ferahlığı, mahremiyeti ve konforu yeniden tanımlıyor.",
+      quote: "Burada hayat; şehirden uzaklaşmadan sakinleşir, doğanın içinde ayrıcalığa dönüşür.",
+      nums: [
+        { n: "68", l: "Özel Villa" },
+        { n: "23.000", l: "m² Toplam Arsa" },
+        { n: "16.402", l: "m² Peyzaj Alanı" },
+        { n: "122", l: "Araçlık Otopark" }
+      ]
+    },
+    orman: {
+      label: "Orman ile İlişki",
+      titleMain: "Doğa sadece manzara değil,",
+      titleEm: "yaşamın kendisi.",
+      body: "Yeşil alanlar, yürüyüş yolları ve açık yaşam alanları; sadece bir çevre düzenlemesi değil, yaşamın bir parçası olarak tasarlandı. Komşu konumdaki Polonezköy Ormanları ile bütünleşen peyzaj, Tera Orman'ı benzersiz kılıyor.",
+      cards: [
+        { title: "Polonezköy Komşuluğu", desc: "Proje, Polonezköy Ormanları'na sınır komşu konumda yer almakta; her villa doğrudan orman manzarası sunmaktadır." },
+        { title: "Peyzaj Bütünlüğü", desc: "16.402 m² peyzaj alanı, yürüyüş yolları ve açık yaşam alanlarıyla doğa ile yapılı çevreyi kusursuzca harmanlıyor." },
+        { title: "Doğal Vadi Konumu", desc: "Beykoz'un el değmemiş vadilerinden birine yerleşen proje, topoğrafyayı koruyarak eğime saygılı bir yerleşim sunar." },
+        { title: "Sürdürülebilir Tasarım", desc: "Doğal ışık, hava sirkülasyonu ve enerji verimliliği gözetilerek tasarlanan villalar doğa ile uyum içinde yaşar." }
+      ]
+    },
+    villaTipleri: {
+      label: "Villa Tipleri",
+      titleMain: "Her yaşam tarzına",
+      titleEm: "uygun seçenek",
+      body: "Yalnızca 68 özel villadan oluşan proje, düşük yoğunluklu yapısıyla sakin ve seçkin bir atmosfer sunuyor.",
+      items: [
+        { title: "Müstakil Villa", sub: "Bağımsız Yaşam", desc: "Geniş bahçeleri ve bağımsız yaşam kurgusuyla özgürlüğü ön plana çıkarır. Tam mahremiyet, tam doğa." },
+        { title: "Müstakil Havuzlu Villa", sub: "Özel Havuz Ayrıcalığı", desc: "Özel yüzme havuzuyla konforu bir üst seviyeye taşıyan, lüksü doğanın içinde yaşatan seçkin villa tipi." },
+        { title: "Dubleks Villa", sub: "Bahçeli / Teraslı", desc: "Fonksiyonel planlarıyla hem iç hem dış mekan kullanımını dengeleyen, iki katlı geniş yaşam alanı sunar." },
+        { title: "İkiz Villa", sub: "Akıllı Yerleşim", desc: "Akıllı yerleşim çözümleriyle verimli ve konforlu bir yaşam sunan, mahremiyet odaklı ikiz villa konsepti." }
+      ]
+    },
+    sosyal: {
+      label: "Sosyal Alanlar",
+      titleMain: "Sadelikte gizli",
+      titleEm: "ayrıcalık",
+      body: "Kalabalık değil, nitelikli bir yaşam anlayışıyla kurgulanmış sosyal alanlar; günün temposunu yavaşlatıyor.",
+      items: [
+        { img: "https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?w=1200&q=80", name: "Açık Yüzme Havuzu", desc: "Orman manzaralı ana havuz & çocuk havuzu" },
+        { img: "https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=800&q=80", name: "Fitness Center", desc: "Tam donanımlı spor salonu" },
+        { img: "https://images.unsplash.com/photo-1493815793585-d94ccbc86df8?w=800&q=80", name: "Güneşlenme Alanları", desc: "Havuz kenarı özel teraslar" },
+        { img: "https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=800&q=80", name: "Kafeterya & Havuz Bar", desc: "Orman manzaralı yeme-içme alanı" },
+        { img: "https://images.unsplash.com/photo-1599686102183-8b7b5a45d585?w=800&q=80", name: "Ateş Çukuru", desc: "Sıcak akşamlar için buluşma noktası" },
+        { img: "https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?w=800&q=80", name: "Çocuk Oyun Alanları", desc: "Doğa temalı güvenli oyun alanı" }
+      ]
+    },
+    lokasyon: {
+      label: "Lokasyon",
+      titleMain: "Doğaya komşu",
+      titleEm: "bir ayrıcalık",
+      body: "Beykoz'da, Polonezköy Ormanları'na komşu eşsiz bir vadide konumlanan Tera Orman, İstanbul'un içinde benzersiz bir yaşam deneyimi sunuyor. Ormanın sessizliğiyle güne başlamak, günün sonunda şehrin olanaklarına birkaç adım mesafede olmak… Tera Orman'da kurulan denge doğal bir ayrıcalığa dönüşüyor.",
+      distances: [
+        { n: "Boğaz Sahili", v: "5 dk" },
+        { n: "Beykoz Merkez", v: "8 dk" },
+        { n: "Kavacık TEM Bağlantısı", v: "12 dk" },
+        { n: "Özel Hastane (Acıbadem)", v: "15 dk" },
+        { n: "Uluslararası Okul", v: "18 dk" },
+        { n: "Polonezköy Tabiat Parkı", v: "10 dk" },
+        { n: "İstanbul Havalimanı", v: "45 dk" }
+      ]
+    },
+    iletisim: {
+      label: "İletişim",
+      titleMain: "Hayalinizi birlikte",
+      titleEm: "inşa edelim",
+      body: "Tera Orman hakkında detaylı bilgi almak, kat planlarını incelemek veya showroom'umuzu ziyaret etmek için bizimle iletişime geçin.",
+      phone: "444 59 19",
+      website: "www.teraorman.com.tr",
+      email: "info@teraorman.com.tr",
+      address: "Beykoz · İstanbul"
+    },
+    header: {
+      logo: "",
+      logoSize: 92,
+      logoOffsetX: 0,
+      logoOffsetY: 0,
+      menu: [
+        { label: "Proje", href: "#proje" },
+        { label: "Orman", href: "#orman" },
+        { label: "Villa Tipleri", href: "#villa-tipleri" },
+        { label: "Sosyal Alanlar", href: "#sosyal" },
+        { label: "Kat Planları", href: "#katplanlar" },
+        { label: "Lokasyon", href: "#lokasyon" },
+        { label: "Galeri", href: "#galeri" }
+      ],
+      ctaText: "444 59 19",
+      ctaHref: "tel:4445919"
+    },
+    footer: {
+      logo: "",
+      logoSize: 124,
+      logoAlign: "left",
+      logoOffsetX: 0,
+      logoOffsetY: 0,
+      brandText: "Ormanın kalbinde, Zamansız Mimari ile şekillenen, İstanbul'un en seçkin villa projesine hoş geldiniz.",
+      holdingText: "Tera Holding bünyesindeki bir proje",
+      holdingLink: "https://www.teraorman.com.tr",
+      holdingLinkText: "teraorman.com.tr",
+      cols: [
+        { title: "Proje", links: [
+          { label: "Proje Hakkında", href: "#proje" },
+          { label: "Orman ile İlişki", href: "#orman" },
+          { label: "Sosyal Alanlar", href: "#sosyal" },
+          { label: "Lokasyon", href: "#lokasyon" }
+        ]},
+        { title: "Villalar", links: [
+          { label: "Müstakil Villa", href: "#villa-tipleri" },
+          { label: "Müstakil Havuzlu", href: "#villa-tipleri" },
+          { label: "Dubleks Villa", href: "#villa-tipleri" },
+          { label: "İkiz Villa", href: "#villa-tipleri" }
+        ]},
+        { title: "İletişim", links: [
+          { label: "444 59 19", href: "tel:4445919" },
+          { label: "teraorman.com.tr", href: "https://www.teraorman.com.tr" },
+          { label: "Galeri", href: "#galeri" },
+          { label: "Bize Ulaşın", href: "#iletisim" }
+        ]}
+      ],
+      copyright: "© 2024 Tera Orman · Tera Holding. Tüm hakları saklıdır.",
+      socials: [
+        { label: "in", href: "#" },
+        { label: "ig", href: "#" },
+        { label: "yt", href: "#" }
+      ]
+    },
+    sectionImages: {
+      proje: "",
+      orman: "",
+      villaTipleri: "",
+      sosyal: "",
+      katplanlar: "",
+      lokasyon: "",
+      galeri: "",
+      iletisim: ""
+    }
+  };
+
+  const KEY = 'teraOrmanData';
+  let state = JSON.parse(JSON.stringify(DEFAULTS));
+
+  // Try load saved
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) state = mergeDeep(JSON.parse(JSON.stringify(DEFAULTS)), JSON.parse(raw));
+  } catch(e) { console.warn(e); }
+
+  function mergeDeep(target, source) {
+    for (const k in source) {
+      if (source[k] && typeof source[k] === 'object' && !Array.isArray(source[k])) {
+        target[k] = mergeDeep(target[k] || {}, source[k]);
+      } else {
+        target[k] = source[k];
+      }
+    }
+    return target;
+  }
+
+  function getPath(obj, path) {
+    return path.split('.').reduce((o, k) => o?.[k], obj);
+  }
+  function setPath(obj, path, value) {
+    const keys = path.split('.');
+    const last = keys.pop();
+    let o = obj;
+    for (const k of keys) { if (!o[k]) o[k] = {}; o = o[k]; }
+    o[last] = value;
+  }
+
+  /* ─── BIND SIMPLE FIELDS ─── */
+  function bindFields() {
+    document.querySelectorAll('[data-bind]').forEach(el => {
+      const path = el.dataset.bind;
+      const v = getPath(state, path);
+      if (v !== undefined) el.value = v;
+      el.addEventListener('input', () => setPath(state, path, el.value));
+    });
+  }
+
+  /* ─── REPEATERS ─── */
+  function renderStatRep(containerId, statePath, fields) {
+    const wrap = document.getElementById(containerId);
+    const items = getPath(state, statePath) || [];
+    wrap.innerHTML = items.map((item, idx) => `
+      <div class="rep-item">
+        <div class="rep-head"><h4>${idx + 1}</h4></div>
+        ${fields.map(f => `
+          <div class="field">
+            <label class="fl">${f.label}</label>
+            ${f.type === 'textarea'
+              ? `<textarea class="fi" data-rep="${statePath}.${idx}.${f.key}">${item[f.key] || ''}</textarea>`
+              : `<input class="fi" data-rep="${statePath}.${idx}.${f.key}" value="${(item[f.key] || '').replace(/"/g,'&quot;')}" />`}
+          </div>
+        `).join('')}
+      </div>
+    `).join('');
+    wrap.querySelectorAll('[data-rep]').forEach(el => {
+      el.addEventListener('input', () => setPath(state, el.dataset.rep, el.value));
+    });
+  }
+
+  function renderSlidesRep() {
+    const wrap = document.getElementById('heroSlidesRep');
+    const slides = state.hero.slides || [];
+    wrap.innerHTML = slides.map((url, idx) => `
+      <div class="rep-item">
+        <div class="rep-head">
+          <h4>Slayt ${idx + 1}</h4>
+          ${url ? `<img src="${url}" style="height:42px;border:1px solid var(--border);" />` : ''}
+        </div>
+        <div class="field">
+          <label class="fl">Görsel URL</label>
+          <input class="fi" data-rep="hero.slides.${idx}" value="${url.replace(/"/g,'&quot;')}" placeholder="https://..." />
+        </div>
+      </div>
+    `).join('');
+    wrap.querySelectorAll('[data-rep]').forEach(el => {
+      el.addEventListener('input', () => {
+        const i = parseInt(el.dataset.rep.split('.').pop());
+        state.hero.slides[i] = el.value;
+        // refresh preview thumbnail
+        const img = el.closest('.rep-item').querySelector('img');
+        if (img) img.src = el.value;
+        else if (el.value) {
+          const newImg = document.createElement('img');
+          newImg.src = el.value;
+          newImg.style = 'height:42px;border:1px solid var(--border);';
+          el.closest('.rep-item').querySelector('.rep-head').appendChild(newImg);
+        }
+      });
+    });
+  }
+
+  function renderAllRepeaters() {
+    renderStatRep('heroStatsRep', 'hero.stats', [
+      { key: 'n', label: 'Sayı / Değer' },
+      { key: 'l', label: 'Etiket' }
+    ]);
+    renderSlidesRep();
+    renderStatRep('projeNumsRep', 'proje.nums', [
+      { key: 'n', label: 'Sayı / Değer' },
+      { key: 'l', label: 'Etiket' }
+    ]);
+    renderStatRep('ormanCardsRep', 'orman.cards', [
+      { key: 'title', label: 'Kart Başlığı' },
+      { key: 'desc', label: 'Açıklama', type: 'textarea' }
+    ]);
+    renderStatRep('villaItemsRep', 'villaTipleri.items', [
+      { key: 'title', label: 'Villa Adı' },
+      { key: 'sub', label: 'Alt Etiket' },
+      { key: 'desc', label: 'Açıklama', type: 'textarea' }
+    ]);
+    renderStatRep('sosyalItemsRep', 'sosyal.items', [
+      { key: 'img', label: 'Görsel URL' },
+      { key: 'name', label: 'Alan Adı' },
+      { key: 'desc', label: 'Açıklama' }
+    ]);
+    renderStatRep('lokDistRep', 'lokasyon.distances', [
+      { key: 'n', label: 'Yer Adı' },
+      { key: 'v', label: 'Mesafe / Süre' }
+    ]);
+    renderStatRep('headerMenuRep', 'header.menu', [
+      { key: 'label', label: 'Menü Etiketi' },
+      { key: 'href', label: 'Bağlantı (örn: #proje)' }
+    ]);
+    renderStatRep('footerSocialsRep', 'footer.socials', [
+      { key: 'label', label: 'Etiket (örn: in / ig / yt)' },
+      { key: 'href', label: 'URL' }
+    ]);
+    renderFooterCols();
+  }
+
+  function renderFooterCols() {
+    const wrap = document.getElementById('footerColsWrap');
+    if (!wrap) return;
+    const cols = state.footer?.cols || [];
+    wrap.innerHTML = cols.map((col, ci) => `
+      <div class="rep-item">
+        <div class="rep-head"><h4>Sütun ${ci + 1}</h4></div>
+        <div class="field">
+          <label class="fl">Sütun Başlığı</label>
+          <input class="fi" data-fc="${ci}.title" value="${(col.title||'').replace(/"/g,'&quot;')}" />
+        </div>
+        <h4 style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--txt-lt);margin:14px 0 10px;font-weight:700;">Bağlantılar (4 adet)</h4>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${(col.links||[]).map((l, li) => `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <input class="fi" data-fc="${ci}.links.${li}.label" value="${(l.label||'').replace(/"/g,'&quot;')}" placeholder="Etiket" />
+              <input class="fi" data-fc="${ci}.links.${li}.href" value="${(l.href||'').replace(/"/g,'&quot;')}" placeholder="Bağlantı" />
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+    wrap.querySelectorAll('[data-fc]').forEach(el => {
+      el.addEventListener('input', () => {
+        const path = ('footer.cols.' + el.dataset.fc);
+        setPath(state, path, el.value);
+      });
+    });
+  }
+
+  bindFields();
+  renderAllRepeaters();
+
+  /* ─── SIDEBAR NAV ─── */
+  document.querySelectorAll('.side-link').forEach(link => {
+    link.addEventListener('click', () => {
+      document.querySelectorAll('.side-link').forEach(l => l.classList.remove('on'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+      link.classList.add('on');
+      document.querySelector(`[data-panel="${link.dataset.p}"]`).classList.add('on');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  /* ─── SAVE / EXPORT / IMPORT / RESET ─── */
+  const toast = document.getElementById('toast');
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  document.getElementById('btnSave').addEventListener('click', () => {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    showToast('Değişiklikler kaydedildi');
+  });
+
+  document.getElementById('btnReset').addEventListener('click', () => {
+    if (!confirm('Tüm içerikler varsayılan haline döndürülecek. Emin misiniz?')) return;
+    localStorage.removeItem(KEY);
+    state = JSON.parse(JSON.stringify(DEFAULTS));
+    bindFields();
+    renderAllRepeaters();
+    showToast('Sıfırlandı');
+  });
+
+  document.getElementById('btnExport').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'tera-orman-icerik.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('JSON indirildi');
+  });
+
+  document.getElementById('btnImport').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const imported = JSON.parse(ev.target.result);
+        state = mergeDeep(JSON.parse(JSON.stringify(DEFAULTS)), imported);
+        bindFields();
+        renderAllRepeaters();
+        showToast('JSON yüklendi (henüz kaydedilmedi)');
+      } catch(err) {
+        alert('Geçersiz JSON dosyası: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  /* Cmd/Ctrl+S to save */
+  window.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+      e.preventDefault();
+      document.getElementById('btnSave').click();
+    }
+  });
+</script>
+</body>
+</html>
